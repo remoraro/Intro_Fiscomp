@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Projeto 6 -- Tarefa B}
+\author{João Pedro Pereira Nunes - NUSP: 14801142}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+O objetivo deste exercício foi observar o problema de 3 corpos, que consiste na órbita de 2 planetas, Terra e Júpiter, e uma estrela, o Sol.
+Esse sistema pode ser considerado caótico, ou seja, sensível às condições iniciais, que podem gerar resultados totalmente distintos após várias iterações.
+É interessante investigar esse problema computacionalmente porque assim existe a possibilidade de compreender melhor como os parâmetros do sistema, como distância, velocidade e massa, influenciam em sua evolução.
+Esse problema pode ser estudado de diferentes formas. Utilizando FORTRAN90 é possível realizar várias iterações em um curto espaço de tempo, uma vantagem desta linguagem de programação.
+
+\section{Modelo e método}
+Utilizando as fórmulas fornecidas no documento do projeto, foi confeccionado o programa \textit{exerB.f90}, que é uma extensão do programa \textit{exerA.f90} para mais de um planeta.
+Neste programa B, houve a adição de novas variáveis, como \textit{GM_t} e \textit{GM_j}, para tornar possível a adequação às novas equações. 
+Também houve a eliminação de algumas variáveis, como \textit{r} e \textit{V0}. A variável \textit{r} foi substitúida pelo valor determinado na tabela fornecida no documento para cada planeta.
+A variável \textit{V0} foi substitúida pelo valor fornecido na fórmula \beginequation sqrt(GM_s / raio) \endequation. Portanto, neste programa a única variável lida a partir do terminal é Δt.
+
+Em resumo, é utilizado o mesmo loop DO principal do programa A mas com modificações. Uma dessas modificações é a adição das equações de Júpiter em conjunto com as da Terra.
+Uma mudança significativa foi a adição de um loop DO externo. Ele foi adicionado para realizar 4 variações da simulação, variando a massa de Júpiter em fatores de 10.
+Esse método foi escolhido por ser o mais prático e funcional para esse modelo, com uma única variável \textit{i} controlando a massa de Júpiter e em quais arquivos os dados são salvos.
+A posição do Sol também sofre alterações que depende dos planetas que o orbitam, mas como essa diferença de posição é insignificante no contexto do problema por ser minúscula, ele foi mantido em uma posição fixa na origem do gráfico.
+
+Assim, foram criados 8 arquivos .dat: terra1, terra2, terra3, terra4, jupit1, jupit2, jupit3, jupit4. Cada par de arquivos corresponde a uma simulação com certa massa de júpiter multiplicada por 10^(i-1).
+
+Para a confecção do gráfico, foi utilizado o \textit{gnuplot} com o seguinte código:
+
+\code
+
+set terminal pdfcairo enhanced color size 10, 8
+set output "grafB.pdf"
+
+set title "Órbita com Terra, Júpiter e Sol"
+set grid
+set key top left
+set xlabel "x (UA)"
+set ylabel "y (UA)"
+set size ratio -1
+
+set object 1 circle at 0, 0 size 0.025 fillcolor rgb "gold" fillstyle solid border
+set label 1 "Sol" at 0.04, 0.04
+
+plot "terra1.dat" using 1:2 with lines lw 2 lc rgb "dark-violet" title "Terra-x1", \
+     "terra2.dat" using 1:2 with lines lw 2 lc rgb "forest-green" title "Terra-x10", \
+     "terra3.dat" using 1:2 with lines lw 2 lc rgb "blue" title "Terra-x100", \
+     "terra4.dat" using 1:2 with lines lw 2 lc rgb "red" title "Terra-x1000", \
+     "jupit4.dat" using 1:2 with lines lw 2 lc rgb "black" title "Júpiter"
+
+unset output
+
+\endcode
+
+Inicialmente, foram considerados os 4 arquivos jupit. No entanto, foi observado que no gráfico não houve diferença visível na trajetória de Júpiter entre as 4 simulações.
+Portanto, os outros 3 arquivos .dat ainda são gerados mas não foram utilizados na confecção do gráfico, para economizar memória e melhorar o desempenho em sua confecção.
+
+\section{Resultados e discussão}
+Neste gráfico, é possível observar a evolução no tempo do problema. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{grafB.pdf}
+    \caption{Simulações realizadas com a massa de Júpiter multiplicada por 1, 10, 100 e 1000, com a trajetória da Terra representada com x1, x10, x100 e x1000 respectivamente. Para Δt foram escolhidos 0.00001 anos e foi escolhido o tempo total de integração de 6 anos porque valores acima disso geravam mais poluição visual no gráfico do que informação útil. Fonte: Elaborado pelo autor}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{grafBzoom.pdf}
+    \caption{Zoom focando na órbita da Terra. Fonte: Elaborado pelo autor}
+\end{figure}
+
+É possível perceber a diferença entre as órbitas do planeta Terra. Quanto maior a massa de Júpiter, maior é o desvio na órbita.
+Isso se deve a maior força gravitacional exercida no planeta, que altera sua trajetória
+
+\section{Conclusão}
+Em conclusão, foi possível estudar o problema dos 3 corpos e como a adição de mais um corpo nas equações de movimento afeta a órbita terrestre, que deixa de ser periódica.
+No quesito computacional, foi desenvolvido um código em FORTRAN90 capaz de calcular as órbitas da Terra e de Júpiter com precisão dupla.
+O projeto 6 deste curso foi um projeto interessante e relevante para a formação dos estudantes
+% Responda à questão do exercício com base nos resultados.
+
+\end{document}
