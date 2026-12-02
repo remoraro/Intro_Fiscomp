@@ -7,7 +7,6 @@ program exerA
     real(8) :: sum_i, sum_log, sum_i2, sum_i_log, slope, expected_slope
     real(8) :: x_values(0:150)
     integer :: unidade_out, i, j, k, unit_series, unit_cobweb, n_fit
-    character(len=32) :: series_file, cobweb_file
 
     !read(*,*) x0
     !read(*,*) r
@@ -35,7 +34,7 @@ program exerA
     ! close(unidade_out)
 
     ! unidade_out = 11
-    ! open(unit=unidade_out, ffile="arq2_out.dat", status="replace")
+    ! open(unit=unidade_out, file="arq2_out.dat", status="replace")
 
     ! r = -0.001d0
 
@@ -85,60 +84,68 @@ program exerA
     ! end do
     ! close(unidade_out)
 
-    ! Dados da serie temporal e do cobweb para r = 1, 2 e 3.
+    character(10), parameter :: nomes(6) = (/ "tempo1.dat", "tempo2.dat", &
+        "tempo3.dat", "coweb1.dat", "coweb2.dat", "coweb3.dat" /)
     r_values = (/ 1.0d0, 2.0d0, 3.0d0 /)
     x0 = 0.2d0
-    do k = 1, 3
-        write(series_file, '("serie_r", I1, ".dat")') k
-        write(cobweb_file, '("cobweb_r", I1, ".dat")') k
-        unit_series = 20 + 2*k
-        unit_cobweb = unit_series + 1
-        open(unit=unit_series, file=trim(series_file), status="replace")
-        open(unit=unit_cobweb, file=trim(cobweb_file), status="replace")
 
-        x_iter = x0
-        write(unit_series, *) 0, x_iter
-        write(unit_cobweb, *) x_iter, 0.0d0
-        do i = 1, 100
-            x_next = r_values(k) * x_iter * (1.0d0 - x_iter)
-            write(unit_series, *) i, x_next
-            write(unit_cobweb, *) x_iter, x_next
-            write(unit_cobweb, *) x_next, x_next
-            x_iter = x_next
+
+
+    x0 = 0.2d0
+    do k = 1, 3
+
+        x = x0
+        open(12 + k, file=nomes(k), status="replace")
+        write(12 + k, *) 0, x
+
+        open(15 + k, file=nomes(k+3), status="replace")
+        write(15 + k, *) x, 0.0d0
+
+        do i = 1, 1000
+
+            G = dble(k) * x * (1.0d0 - x)
+            write(12 + k, *) i, G
+            write(15 + k, *) x, G
+            write(15 + k, *) G, G
+
+            x = G
+
         end do
-        close(unit_series)
-        close(unit_cobweb)
+
+        close(12 + k)
+        close(15 + k)
+
     end do
 
     ! Dados e inclinacao de ln|x_i - x*| para r = 2.8.
-    r_check = 2.8d0
-    x_fixed = 1.0d0 - 1.0d0/r_check
-    x_values(0) = 0.2d0
-    do i = 1, 150
-        x_values(i) = r_check * x_values(i-1) * (1.0d0 - x_values(i-1))
-    end do
+    ! r_check = 2.8d0
+    ! x_fixed = 1.0d0 - 1.0d0/r_check
+    ! x_values(0) = 0.2d0
+    ! do i = 1, 150
+    !     x_values(i) = r_check * x_values(i-1) * (1.0d0 - x_values(i-1))
+    ! end do
 
-    open(unit=30, file="convergencia_r28.dat", status="replace")
-    sum_i = 0.0d0
-    sum_log = 0.0d0
-    sum_i2 = 0.0d0
-    sum_i_log = 0.0d0
-    n_fit = 0
-    do i = 0, 150
-        write(30, *) i, x_values(i), log(abs(x_values(i) - x_fixed))
-        if (i >= 20 .and. i <= 100) then
-            sum_i = sum_i + real(i, 8)
-            sum_log = sum_log + log(abs(x_values(i) - x_fixed))
-            sum_i2 = sum_i2 + real(i, 8)**2
-            sum_i_log = sum_i_log + real(i, 8) * log(abs(x_values(i) - x_fixed))
-            n_fit = n_fit + 1
-        end if
-    end do
-    close(30)
-    slope = (real(n_fit, 8)*sum_i_log - sum_i*sum_log) / &
-            (real(n_fit, 8)*sum_i2 - sum_i**2)
-    expected_slope = log(abs(2.0d0 - r_check))
-    print *, "Inclinacao ajustada para r=2.8: ", slope
-    print *, "Valor previsto ln|2-r|:          ", expected_slope
+    ! open(unit=30, file="convergencia_r28.dat", status="replace")
+    ! sum_i = 0.0d0
+    ! sum_log = 0.0d0
+    ! sum_i2 = 0.0d0
+    ! sum_i_log = 0.0d0
+    ! n_fit = 0
+    ! do i = 0, 150
+    !     write(30, *) i, x_values(i), log(abs(x_values(i) - x_fixed))
+    !     if (i >= 20 .and. i <= 100) then
+    !         sum_i = sum_i + real(i, 8)
+    !         sum_log = sum_log + log(abs(x_values(i) - x_fixed))
+    !         sum_i2 = sum_i2 + real(i, 8)**2
+    !         sum_i_log = sum_i_log + real(i, 8) * log(abs(x_values(i) - x_fixed))
+    !         n_fit = n_fit + 1
+    !     end if
+    ! end do
+    ! close(30)
+    ! slope = (real(n_fit, 8)*sum_i_log - sum_i*sum_log) / &
+    !         (real(n_fit, 8)*sum_i2 - sum_i**2)
+    ! expected_slope = log(abs(2.0d0 - r_check))
+    ! print *, "Inclinacao ajustada para r=2.8: ", slope
+    ! print *, "Valor previsto ln|2-r|:          ", expected_slope
 
 end program
