@@ -1,0 +1,550 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{siunitx}
+
+
+\lstdefinestyle{f90style}{
+    language=[90]Fortran,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    inputencoding=utf8,
+    extendedchars=true
+}
+
+\geometry{top=3cm, bottom=2cm, left=3cm, right=2cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    
+    {\large \textbf{UNIVERSIDADE DE SÃO PAULO} \\
+    Instituto de Física de São Carlos\par}
+    
+    \vspace{3cm}
+    
+    {\large {João Pedro Pereira Nunes - NUSP: 14801142} \par}
+    
+    \vfill
+    
+    {\LARGE \textbf{{Projeto 5}} \par}
+    \vspace{0.4cm}
+    
+    \vfill
+    
+    {\large São Carlos -- SP \\
+    2026 \par}
+    
+\end{titlepage}
+
+\newpage
+\section{Resumo}
+O objetivo desta tarefa é observar o problema de dinâmica populacional e como certos parâmetros influenciam a evolução para um sistema caótico.
+
+Foram usadas equações discretas. Primeiro, na tarefa A, foi definido um \textit{mapa logístico} (relação de recorrência).
+
+Foi utilizada a linguagem de programação FORTRAN90 para realizar várias iterações em um curto espaço de tempo, variando os parâmetros populacionais para visualizar como eles modificam a evolução do sistema.
+Os gráficos utilizados nesse documento foram confeccionados usando gnuplot.
+
+\section{Tarefa A}
+
+\subsection{Modelo e método}
+
+Neste programa, foram utilizadas as seguintes equações:
+
+\begin{equation}
+    x_{i+1} = G(x_i),  G(x)=rx(1-x).
+    \label{eq:mapa}
+\end{equation}
+
+Com $x_i=\frac{N_i}{N_{max}}$.
+
+Para simular as populações, foram realizadas 1000 simulações, uma para cada valor inicial (\textit{x0 de 0.001, 0.002 ..., 1.000}) e cada simulação com 1000 iterações (\textit{i de 1, ..., 1000}). Portanto, no total foram gerados 1.000.000 pontos para cada simulação de r.
+Esse número de iterações foi escolhido para tornar possível a observação mudanças minúsculas na simulação em um tempo razoável de processamento.
+
+As funções foram implementadas com o seguinte código:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+    unidade_out = 10
+    open(unit=unidade_out, file="arq1_out.dat", status="replace")
+
+    r = 1.0d0
+
+    do j = 1, 1000
+
+        x = 0.0d0 + real(j/1000.0d0)
+
+        do i = 1, 1000
+
+            G = r * x * (1.0d0 - x)
+            write(unidade_out, *) G, x
+
+            x = G
+
+        end do
+    end do
+
+    close(unidade_out)
+
+\end{lstlisting}
+
+Aqui são feitos 2 laços DO, um para controlar x0 e outro para realizar as iterações. 
+A cada iteração do laço externo é somado 0.001 ao x0 e a cada iteração do laço interno é aplicada a equação \eqref{eq:mapa} e os resultados são salvos em um arquivo .dat.
+
+\subsection{A1 Propriedades de G}
+
+O esboço de G(x) segue no gráfico abaixo, utilizando os métodos detalhados na seção anterior:
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{\includegraphics[width=1.3\textwidth]{grafA.png}}
+    \caption{Esboço de G(x) com r=1.0d0. Fonte: Elaborado pelo autor.}
+\end{figure}
+
+É possível observar no gráfico que $G(0)=G(1)=0$. Além disso, é possível provar através de $G(0)=r\cdot 0\cdot(1-0)=0,G(1)=r\cdot 1\cdot(1-1)=0$.
+
+Também pelo gráfico, é possível observar que seu máximo é em $x=0.5$, ou seja, é $r/4$ já que $r=1, 1/4=0.25$.
+Alternativamente, é possível concluir que o máximo será $x=0.5$ derivando a equação \eqref{eq:mapa} por $x$ e igualando a zero:
+
+\begin{equation}
+\begin{aligned}
+    \frac{\partial G}{\partial x} &= r-2rx=0,\\
+    2x &= 1 \implies x = \frac{1}{2}
+\end{aligned}
+\end{equation}
+
+Portanto, substituindo $x=0.5$ na equação \eqref{eq:mapa} temos $G(0.5)=0.5\cdot r\cdot(1-0.5)=0.5\cdot r\cdot 0.5=r/4$.
+
+É possível concluir que no intervalo $x=[0,1]$ G(x) nunca será negativo porque sempre $x^2 < x$ logo $(x-x^2) > 0$.
+Como o máximo de G(x) é $r/4$, para G estar contido no intervalo $G(x)=[0,1]$ o valor máximo de r deve ser 4 para $r/4=4/4=1$ e o valor mínimo deve ser 0, porque números negativos implicariam resultados negativos, fora do intervalo.
+
+Como confirmação adicional dessa etapa, também foi confeccionado um gráfico com r levemente fora do intervalo em $r=-0.001d0$:
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{\includegraphics[width=1.1\textwidth]{grafA1.png}}
+    \caption{Esboço de G(x) com r = -0.001d0. Fonte: Elaborado pelo autor.}
+\end{figure}
+
+Como esperado, nesse intervalo os valores de G(x) ficaram fora do intervalo $G(x)=[0,1]$.
+
+\subsection{A2 Pontos fixos}
+
+Para um ponto fixo $G(x^*) = x^*$, $x^*=0$ é sempre solução porque substituindo esse valor na equação original temos:
+
+\begin{align}
+    G(0)=r\cdot0\cdot(1-0)=0
+\end{align}
+
+O outro ponto fixo, $x_r^*$, pode ser obtido analisando a equação:
+
+\begin{equation}
+\begin{aligned}
+    &x_r^*= G(x_r^*) \\
+      &0 = G(x_r^*)-x_r^* \\
+      &0 = r x_r^*(1-x_r^*)-x_r^* \\
+      &0 = x_r^*\cdot\left[r(1-x_r^*)-1\right] \\
+\end{aligned}
+\end{equation}
+
+Como queremos outra solução além de $x_r^*=0$, olhamos para o segundo termo e procuramos o valores que dão zero:
+
+\begin{equation}
+\begin{aligned}
+    r\cdot(1-x_r^*) - 1 &= 0 \\
+    r\cdot(1-x_r^*) &= 1 \\
+    (1-x_r^*) &= \frac{1}{r} \\
+    -x_r^* &= \frac{1}{r} -1 \\
+    x_r^* &= 1 - \frac{1}{r}\\
+    \label{eq:fixo}
+\end{aligned}
+\end{equation}
+
+Portanto:
+
+\begin{align}
+    \implies x_r^* &=
+    \begin{cases}
+        0, \\
+        1-\frac{1}{r}, & r\ne0
+    \end{cases}
+\end{align}
+
+Para obter os valores de r no intervalo $x_r^*=[0,1]$ resolvemos a equação analisando os extremos:
+
+\begin{equation}
+\begin{aligned}
+    1 - \frac{1}{r} &= [0,1]\\
+\end{aligned}
+\end{equation}
+
+Logo, sabemos que existe um limite de $r=[1,\infty[$ porque:
+
+\begin{equation}
+\begin{aligned}
+    1 - \frac{1}{r} &= 0\\
+    1  &= \frac{1}{r}\\
+    r  &= 1 \\
+\end{aligned}
+\end{equation}
+    
+\begin{equation}
+\begin{aligned}
+    1 - \frac{1}{r} &= 1\\
+    \frac{1}{r}  &= 0\\
+    r  &= \infty\\
+\end{aligned}
+\end{equation}
+
+Para $r=1$, ele coincide com o ponto fixo $x^*=0$; para $r>1$, está estritamente entre 0 e 1. 
+Considerando também a condição de A1, $0<r\leq4$, o ponto fixo não nulo pertence a $[0,1]$ para $r = [1,4]$.
+
+\subsection{A3 Estabilidade linear}
+
+Considerando desvios $\epsilon$ em $x^*$ podemos escrever $x_i= x^* + \epsilon_i$. 
+
+Expandindo G(x) em Taylor em torno de $x^*$ temos:
+
+\begin{align}
+    G(x^*+\epsilon_i)= G(x^*) + G'(x^*)\epsilon_i + \frac{G''(x^*)}{2}\epsilon_i^2 +\cdots.
+\end{align}
+
+Como $x^*=G(x^*)$ e $x_{i+1}=G(x_i) \implies x_{i+1}=G(x^*+\epsilon_i) \implies x^*+\epsilon_{i+1}=G(x^*+\epsilon_i)$, temos:
+
+\begin{align}
+x^*+\epsilon_{i+1}=x^*+G'(x^*)\epsilon_i+\frac{G''(x^*)}{2}\epsilon_i^2+\cdots
+\end{align}
+
+Cancelando $x^*$ dos dois lados:
+
+\begin{equation}
+\begin{aligned}
+\epsilon_{i+1}&=G'(x^*)\epsilon_i+\frac{G''(x^*)}{2}\epsilon_i^2+\cdots.\\
+\epsilon_{i+1}&=G'(x^*)\epsilon_i+\mathcal{O}(\epsilon_i^2)
+\end{aligned}
+\end{equation}
+
+Como $\epsilon$ é pequeno, podemos desprezar o termo quadrático:
+
+\begin{equation}
+\begin{aligned}
+\epsilon_{i+1}\simeq G'(x^*)\epsilon_i
+\end{aligned}
+\end{equation}
+
+Daqui, é possível generalizar. Por exemplo, $\epsilon_{i+2}\simeq G'(x^*)\epsilon_{i+1} = G'(x^*)\cdot(\epsilon_i G'(x^*)) = [G'(x^*)]^2\epsilon_i$ logo:
+
+\begin{equation}
+\begin{aligned}
+    \epsilon_{n}\simeq [G'(x^*)]^n\epsilon_0
+    \label{eq:epsilon}
+\end{aligned}
+\end{equation}
+
+
+Temos a derivada de G(x) como:
+
+\begin{align}
+   G' = \frac{d(rx(1-x))}{dx} = r - 2rx
+    \label{eq:derivada}
+\end{align}
+
+No ponto fixo $x^*=0$, a derivada vale $r$. Sabemos que o módulo da derivada tem que ser menor que um para tender à Estabilidade.
+Portanto, nesse caso, $r<1$.
+
+Para o caso de $x_r^*$, a derivada vale:
+
+\begin{align}
+   G' = r - 2r \cdot (1 - \frac{1}{r}) = r - 2r + 2 = 2 -r
+\end{align}
+
+Portanto, para o módulo dessa derivada ser menor que um temos $1<r<3$.
+
+Quando $|G'(x^*)|=1)$, esse argumento não permite concluir se o ponto fixo é estável ou instável, já que não faz os desvios diminuírem nem aumentarem. 
+Nesses casos, é necessário analisar os termos de ordem superior.
+
+\subsection{A4 Casos especiais}
+
+\subsubsection{Superestabilidade}
+
+Para $r=2$, como está dentro do intervalo $1<r<3$, é um $r$ válido. Podemos substituir o valor de $r$ na equação \eqref{eq:fixo}
+
+\begin{equation}
+\begin{aligned}
+   x^* = 1 - \frac{1}{r} = 1 - \frac{1}{2} = 0.5
+\end{aligned}
+\end{equation}
+
+Logo, utilizando a equação \eqref{eq:mapa}:
+
+\begin{equation}
+\begin{aligned}
+   x_{i} &= x^* + \epsilon_i = 0.5 + \epsilon_i\\
+   G(x_i) &= r\cdot x\cdot(1-x) = 2 \cdot (0.5 + \epsilon_i) \cdot ( 1 - 0.5 - \epsilon_i)\\
+   G(x_i) &= (1 + 2\epsilon_i) \cdot (0.5 - epsilon_i)\\
+   G(x_i) &= 0.5 - \epsilon_i + \epsilon_i - 2\epsilon_i^2\\
+   G(x_i) &= 0.5 - 2\epsilon_i^2 = x_{i+1} = x^* + \epsilon_{i+1} = 0.5 + \epsilon_{i+1}\\
+   \epsilon_{i+1} &= - 2\epsilon_i^2
+\end{aligned}
+\end{equation}
+
+Para a comparação, vamos usar o ponto inicial de $x_0=0.2$.
+Em $r=2$, o desvio é $\epsilon_{0} = x_0 - x^* =  0.2 - 0.5 = -0.3$. Com $r=1.5$ o ponto fixo $x^*$ é de 1/3, portanto o desvio é $\epsilon_{0} = -2/15$ ou $~-0.133$. 
+Utilizando a equação anterior, temos que o erro é o dobro vezes o quadrado do erro anterior. Logo:
+
+\begin{equation}
+\begin{aligned}
+   \epsilon_{0} &= 0.3\\
+   \epsilon_{1} &= - 2\epsilon_0^2 = -2\cdot0.3^2 = -2\cdot0.09 = 0.18\\
+   \epsilon_{2} &= 0.0648\\
+   \epsilon_{3} &= 0.00839808\\
+   \epsilon_{4} &= 0.00001410554953728\\
+    \cdots
+\end{aligned}
+\end{equation}
+
+Para $r=1.5$ foi utilizada a seguinte equação:
+
+\begin{equation}
+\begin{aligned}
+   x_{i} &= x^* + \epsilon_i = \frac{1}{3} + \epsilon_i\\
+   G(x_i) &= r\cdot x\cdot(1-x) = 1.5 \cdot (\frac{1}{3} + \epsilon_i) \cdot ( 1 - \frac{1}{3} - \epsilon_i)\\
+   G(x_i) &= (\frac{1}{2} + \frac{3\epsilon_i}{2}) \cdot (\frac{2}{3} - epsilon_i)\\
+   G(x_i) &= \frac{2}{6} - \frac{\epsilon_i}{2} + epsilon_1 - \frac{3\epsilon_i^2}{2}\\
+   G(x_i) &= \frac{1}{3} + \frac{\epsilon_i}{2} - \frac{3\epsilon_i^2}{2} = x_{i+1} = x^* + \epsilon_{i+1} = \frac{1}{3} + \epsilon_{i+1}\\
+   \epsilon_{i+1} &= - \frac{3\epsilon_i^2}{2} + \frac{\epsilon_i}{2}
+\end{aligned}
+\end{equation}
+
+A quantidade de iterações entre os dois $r$ foi analisada computacionalmente utilizando o seguinte código:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+    eps1 = -0.3d0
+    eps2 = -2.0d0/15.0d0
+    i = 0
+    do
+
+        print *, (i), eps1, eps2, eps1 + 2.2e-16, eps2 + 2.2e-16
+        
+        if ((eps1 + 2.2e-16) > 0.0d0 .and. (eps2 + 2.2e-16) > 0.0d0) then
+            exit
+        end if
+
+        eps1 = - 2.0d0 * eps1 * eps1
+        eps2 = - 1.5d0 * eps2 * eps2 + eps2 * 0.5d0
+        i = i + 1
+
+    end do
+
+\end{lstlisting}
+
+O valor de $\epsilon=2.2\cdot10^{-16}$ foi utilizado para o desvio da precisão de máquina / precisão dupla. 
+O loop é quebrado quando ambos os valores atingem a precisão determinada.
+A tabela abaixo mostra, para cada iteração, $\epsilon_r$ e a diferença com a precisão de máquina.
+
+
+{\tiny
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{c S[table-format=-1.16e-3] S[table-format=-1.16e-3] S[table-format=-1.16e-3] S[table-format=-1.16e-3]}
+  \caption{Tabela comparativa}
+  \label{tab:epsilon} \\
+  \toprule
+  Iteração $i$ & {$\epsilon_{r2}$} & {$\epsilon_{r1.5}$} & {$\Delta\epsilon_{r2}$} & {$\Delta\epsilon_{r1.5}$} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{5}{c}{{\bfseries \tablename\ \thetable{} -- continuação da página anterior}} \\
+  \toprule
+  Iteração $i$ & {$\epsilon_{r2}$} & {$\epsilon_{r1.5}$} & {$\Delta\epsilon_{r2}$} & {$\Delta\epsilon_{r1.5}$} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{5}{r}{{Continua na próxima página}} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+
+   0 & -0.29999999999999999      & -0.13333333333333333      & -0.29999999999999977      & -0.13333333333333311      \\
+   1 & -0.17999999999999999      & -9.3333333333333338E-002  & -0.17999999999999977      & -9.3333333333333116E-002  \\
+   2 & -6.4799999999999996E-002  & -5.9733333333333340E-002  & -6.4799999999999774E-002  & -5.9733333333333118E-002  \\
+   3 & -8.3980799999999987E-003  & -3.5218773333333335E-002  & -8.3980799999997784E-003  & -3.5218773333333113E-002  \\
+   4 & -1.4105549537279995E-004  & -1.9469929659323735E-002  & -1.4105549537257994E-004  & -1.9469929659323516E-002  \\
+   5 & -3.9793305549731972E-008  & -1.0303582071070388E-002  & -3.9793305329731972E-008  & -1.0303582071070167E-002  \\
+   6 & -3.1670143331486588E-015  & -5.3110367407781184E-003  & -2.9470143334094014E-015  & -5.3110367407778981E-003  \\
+   7 & -2.0059959572738087E-029  & -2.6978290372819016E-003  &  2.1999999973923737E-016  & -2.6978290372816818E-003  \\
+   8 & -8.0480395611977283E-058  & -1.3598319409125529E-003  &  2.1999999973925744E-016  & -1.3598319409123328E-003  \\
+   9 & -1.2954188155720745E-114  & -6.8268968481756539E-004  &  2.1999999973925744E-016  & -6.8268968481734540E-004  \\
+  10 & -3.3562198154763127E-228  & -3.4204394021741715E-004  &  2.1999999973925744E-016  & -3.4204394021719717E-004  \\
+  11 & -0.0000000000000000       & -1.7119746119426775E-004  &  2.1999999973925744E-016  & -1.7119746119404774E-004  \\
+  12 & -0.0000000000000000       & -8.5642693453212920E-005  &  2.1999999973925744E-016  & -8.5642693452992922E-005  \\
+  13 & -0.0000000000000000       & -4.2832348733019342E-005  &  2.1999999973925744E-016  & -4.2832348732799344E-005  \\
+  14 & -0.0000000000000000       & -2.1418926281656653E-005  &  2.1999999973925744E-016  & -2.1418926281436651E-005  \\
+  15 & -0.0000000000000000       & -1.0710151296432914E-005  &  2.1999999973925744E-016  & -1.0710151296212914E-005  \\
+  16 & -0.0000000000000000       & -5.3552477092276462E-006  &  2.1999999973925744E-016  & -5.3552477090076463E-006  \\
+  17 & -0.0000000000000000       & -2.6776668726308637E-006  &  2.1999999973925744E-016  & -2.6776668724108638E-006  \\
+  18 & -0.0000000000000000       & -1.3388441911652531E-006  &  2.1999999973925744E-016  & -1.3388441909452530E-006  \\
+  19 & -0.0000000000000000       & -6.6942478433827882E-007  &  2.1999999973925744E-016  & -6.6942478411827884E-007  \\
+  20 & -0.0000000000000000       & -3.3471306436345226E-007  &  2.1999999973925744E-016  & -3.3471306414345224E-007  \\
+  21 & -0.0000000000000000       & -1.6735670023097932E-007  &  2.1999999973925744E-016  & -1.6735670001097933E-007  \\
+  22 & -0.0000000000000000       & -8.3678392127887333E-008  &  2.1999999973925744E-016  & -8.3678391907887333E-008  \\
+  23 & -0.0000000000000000       & -4.1839206567053632E-008  &  2.1999999973925744E-016  & -4.1839206347053633E-008  \\
+  24 & -0.0000000000000000       & -2.0919605909305626E-008  &  2.1999999973925744E-016  & -2.0919605689305626E-008  \\
+  25 & -0.0000000000000000       & -1.0459803611097679E-008  &  2.1999999973925744E-016  & -1.0459803391097680E-008  \\
+  26 & -0.0000000000000000       & -5.2299019696600769E-009  &  2.1999999973925744E-016  & -5.2299017496600772E-009  \\
+  27 & -0.0000000000000000       & -2.6149510258578503E-009  &  2.1999999973925744E-016  & -2.6149508058578505E-009  \\
+  28 & -0.0000000000000000       & -1.3074755231858785E-009  &  2.1999999973925744E-016  & -1.3074753031858788E-009  \\
+  29 & -0.0000000000000000       & -6.5373776415717764E-010  &  2.1999999973925744E-016  & -6.5373754415717790E-010  \\
+  30 & -0.0000000000000000       & -3.2686888271964842E-010  &  2.1999999973925744E-016  & -3.2686866271964868E-010  \\
+  31 & -0.0000000000000000       & -1.6343444152008911E-010  &  2.1999999973925744E-016  & -1.6343422152008937E-010  \\
+  32 & -0.0000000000000000       & -8.1717220800110779E-011  &  2.1999999973925744E-016  & -8.1717000800111040E-011  \\
+  33 & -0.0000000000000000       & -4.0858610410071946E-011  &  2.1999999973925744E-016  & -4.0858390410072207E-011  \\
+  34 & -0.0000000000000000       & -2.0429305207540114E-011  &  2.1999999973925744E-016  & -2.0429085207540374E-011  \\
+  35 & -0.0000000000000000       & -1.0214652604396092E-011  &  2.1999999973925744E-016  & -1.0214432604396353E-011  \\
+  36 & -0.0000000000000000       & -5.1073263023545544E-012  &  2.1999999973925744E-016  & -5.1071063023548151E-012  \\
+  37 & -0.0000000000000000       & -2.5536631512164043E-012  &  2.1999999973925744E-016  & -2.5534431512166650E-012  \\
+  38 & -0.0000000000000000       & -1.2768315756179839E-012  &  2.1999999973925744E-016  & -1.2766115756182447E-012  \\
+  39 & -0.0000000000000000       & -6.3841578781143745E-013  &  2.1999999973925744E-016  & -6.3819578781169819E-013  \\
+  40 & -0.0000000000000000       & -3.1920789390633007E-013  &  2.1999999973925744E-016  & -3.1898789390659082E-013  \\
+  41 & -0.0000000000000000       & -1.5960394695331789E-013  &  2.1999999973925744E-016  & -1.5938394695357863E-013  \\
+  42 & -0.0000000000000000       & -7.9801973476697149E-014  &  2.1999999973925744E-016  & -7.9581973476957892E-014  \\
+  43 & -0.0000000000000000       & -3.9900986738358129E-014  &  2.1999999973925744E-016  & -3.9680986738618872E-014  \\
+  44 & -0.0000000000000000       & -1.9950493369181453E-014  &  2.1999999973925744E-016  & -1.9730493369442196E-014  \\
+  45 & -0.0000000000000000       & -9.9752466845913231E-015  &  2.1999999973925744E-016  & -9.7552466848520656E-015  \\
+  46 & -0.0000000000000000       & -4.9876233422958106E-015  &  2.1999999973925744E-016  & -4.7676233425565532E-015  \\
+  47 & -0.0000000000000000       & -2.4938116711479428E-015  &  2.1999999973925744E-016  & -2.2738116714086853E-015  \\
+  48 & -0.0000000000000000       & -1.2469058355739807E-015  &  2.1999999973925744E-016  & -1.0269058358347232E-015  \\
+  49 & -0.0000000000000000       & -6.2345291778699270E-016  &  2.1999999973925744E-016  & -4.0345291804773526E-016  \\
+  50 & -0.0000000000000000       & -3.1172645889349694E-016  &  2.1999999973925744E-016  & -9.1726459154239504E-017  \\
+  51 & -0.0000000000000000       & -1.5586322944674862E-016  &  2.1999999973925744E-016  &  6.4136770292508818E-017  \\
+\end{longtable}
+\large
+
+É possível perceber que para $r=2$ foram necessárias 7 iterações para atingir a precisão de máquina e para $r=1.5$ foram necessárias 51.
+
+\subsubsection{Estabilidade marginal}
+
+Aqui, usamos a demonstração:
+
+\begin{equation}
+\begin{aligned}
+   x_{i} &= x^* + \epsilon_i =  \epsilon_i\\
+   G(x_i) &= r\cdot x\cdot(1-x) = (\epsilon_i) \cdot ( 1 - \epsilon_i)\\
+   G(x_i) &= \epsilon_i - \epsilon_i^2\\
+   G(x_i) &= \epsilon_i - \epsilon_i^2 = x_{i+1} = x^* + \epsilon_{i+1} = \epsilon_{i+1}\\
+   \epsilon_{i+1} &= \epsilon_i - \epsilon_i^2 \\
+   \frac{1}{x_{i+1}} &= \frac{1}{\epsilon_{i+1}} = \frac{1}{\epsilon_i - \epsilon_i^2} = \frac{1}{x_{i} - x_{i}^2} = \frac{1}{x_{i}}\cdot \frac{1}{1- x_{i}} = \frac{1}{x_i}+\frac{1}{1-x_i}\\
+   Para\ &x_i << 1; \frac{1}{1 - x_{i}} \simeq 1\\
+   \frac{1}{x_{i+1}} &\simeq \frac{1}{x_{i} + 1}
+\end{aligned}
+\end{equation}
+
+Para concluir o desafio de verificar numericamente, o seguinte programa foi utilizado:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+    unidade_out = 12
+    open(unit=unidade_out, file="arq3_out.dat", status="replace")
+    x_aprox = 0.2d0
+    x_real = 0.2d0
+    do i = 1, 1000000
+        
+        x_aprox = 1.0d0 / (1.0d0 / x_aprox + 1.0d0)
+        x_real = x_real * (1 - x_real)
+        write(unidade_out, *) i, x_aprox, x_real, 1.0d0/i
+
+    end do
+
+\end{lstlisting}
+
+Com isso, foi possível criar a seguinte tabela:
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{c S[table-format=1.17e3] S[table-format=1.17e3] S[table-format=1.17e3]}
+  \caption{Comparação da convergência entre as iterações iniciais e finais}
+  \label{tab:convergencia} \\
+  \toprule
+  Iteração $i$ & \multicolumn{1}{c}{$x_{\mathrm{aprox}}$} & \multicolumn{1}{c}{$x_{\mathrm{mapa}}$} & \multicolumn{1}{c}{$1/i$} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{{\bfseries \tablename\ \thetable{} -- continuação da página anterior}} \\
+  \toprule
+  Iteração $i$ & \multicolumn{1}{c}{$x_{\mathrm{aprox}}$} & \multicolumn{1}{c}{$x_{\mathrm{mapa}}$} & \multicolumn{1}{c}{$1/i$} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{{Continua na próxima página}} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+        1 & 0.16666666666666666      & 0.16000000000000003      & 1.0000000000000000       \\
+        2 & 0.14285714285714285      & 0.13440000000000002      & 0.50000000000000000      \\
+        3 & 0.12500000000000000      & 0.11633664000000001      & 0.33333333333333331      \\
+        4 & 0.11111111111111110      & 0.10280242619351040      & 0.25000000000000000      \\
+        5 & 0.10000000000000001      & 9.2234087362238246E-002  & 0.20000000000000001      \\
+        6 & 9.0909090909090912E-002  & 8.3726960490693253E-002  & 0.16666666666666666      \\
+        7 & 8.3333333333333329E-002  & 7.6716756577683148E-002  & 0.14285714285714285      \\
+        8 & 7.6923076923076927E-002  & 7.0831295837883654E-002  & 0.12500000000000000      \\
+        9 & 7.1428571428571425E-002  & 6.5814223367809857E-002  & 0.11111111111111110      \\
+       10 & 6.6666666666666666E-002  & 6.1482711370301889E-002  & 0.10000000000000001      \\
+       11 & 6.2500000000000000E-002  & 5.7702587572858038E-002  & 9.0909090909090912E-002  \\
+       12 & 5.8823529411764705E-002  & 5.4372998960254687E-002  & 8.3333333333333329E-002  \\
+       13 & 5.5555555555555552E-002  & 5.1416575944322827E-002  & 7.6923076923076927E-002  \\
+       14 & 5.2631578947368418E-002  & 4.8772911662484514E-002  & 7.1428571428571425E-002  \\
+       15 & 5.0000000000000003E-002  & 4.6394114750447996E-002  & 6.6666666666666666E-002  \\
+  \midrule
+  \multicolumn{4}{c}{$\vdots$} \\
+  \midrule
+   999991 & 1.0000040000159516E-006  & 9.9999167672260110E-007  & 1.0000090000810007E-006  \\
+   999992 & 1.0000030000089517E-006  & 9.9999067673924759E-007  & 1.0000080000640005E-006  \\
+   999993 & 1.0000020000039516E-006  & 9.9998967675789415E-007  & 1.0000070000490004E-006  \\
+   999994 & 1.0000010000009516E-006  & 9.9998867677854055E-007  & 1.0000060000360003E-006  \\
+   999995 & 9.9999999999995167E-007  & 9.9998767680118680E-007  & 1.0000050000250001E-006  \\
+   999996 & 9.9999900000095178E-007  & 9.9998667682583310E-007  & 1.0000040000160001E-006  \\
+   999997 & 9.9999800000395173E-007  & 9.9998567685247924E-007  & 1.0000030000090000E-006  \\
+   999998 & 9.9999700000895174E-007  & 9.9998467688112545E-007  & 1.0000020000039999E-006  \\
+   999999 & 9.9999600001595180E-007  & 9.9998367691177150E-007  & 1.0000010000009999E-006  \\
+  1000000 & 9.9999500002495171E-007  & 9.9998267694441739E-007  & 9.9999999999999995E-007  \\
+\end{longtable}
+}
+
+\subsubsection{A5 Visualização}
+
+\section{Conclusão}
+Em conclusão, foi possível estudar o problema dos 3 corpos e como a adição de mais um corpo nas equações de movimento afeta a órbita terrestre. Foi possível observar que o aumento da massa de Júpiter intensifica a aceleração gravitacional exercida sobre a Terra e produz desvios progressivamente maiores em sua órbita.
+
+É importante pontuar que os gráficos apresentados nesse documento cobrem apenas seis anos de evolução. Portanto, eles permitem identificar os desvios produzidos pela interação gravitacional nesse intervalo, mas não são suficientes para comprovar que a órbita nunca será periódica ou que o sistema apresenta comportamento caótico. A sensibilidade às condições iniciais e a caracterização de um possível regime caótico exigiriam uma investigação adicional, por exemplo, comparando simulações com pequenas variações nas condições iniciais e acompanhando a evolução por intervalos maiores.
+
+No quesito computacional, foi desenvolvido um código em FORTRAN90 capaz de calcular as órbitas da Terra e de Júpiter com precisão dupla.
+O projeto 6 deste curso foi um projeto interessante e relevante para a formação dos estudantes, proporcionando uma oportunidade prática de realizar cálculos de um problema real.
+
+\end{document}
