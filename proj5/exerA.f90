@@ -1,12 +1,10 @@
 program exerA
     implicit none 
 
-    real(8) :: x, d, G, inverso, x_aprox, x_real
-    real(8) :: x0, r, eps1, eps2
-    real(8) :: r_values(3), x_iter, x_next, x_fixed, r_check
-    real(8) :: sum_i, sum_log, sum_i2, sum_i_log, slope, expected_slope
-    real(8) :: x_values(0:150)
-    integer :: unidade_out, i, j, k, unit_series, unit_cobweb, n_fit
+    real(8) :: x, G, inverso, x_aprox, x_real, x_fixo
+    real(8) :: x0, r, eps1, eps2, y, distancia
+    real(8) :: soma_i, soma_log, soma_i2, soma_i_log, inclinacao
+    integer :: unidade_out, i, j, k
 
     !read(*,*) x0
     !read(*,*) r
@@ -84,68 +82,77 @@ program exerA
     ! end do
     ! close(unidade_out)
 
-    character(10), parameter :: nomes(6) = (/ "tempo1.dat", "tempo2.dat", &
-        "tempo3.dat", "coweb1.dat", "coweb2.dat", "coweb3.dat" /)
-    r_values = (/ 1.0d0, 2.0d0, 3.0d0 /)
-    x0 = 0.2d0
+    ! character(10), parameter :: nomes(6) = (/ "tempo1.dat", "tempo2.dat", &
+    !     "tempo3.dat", "coweb1.dat", "coweb2.dat", "coweb3.dat" /)
+    ! r_values = (/ 1.0d0, 2.0d0, 3.0d0 /)
+    ! x0 = 0.2d0
 
+    ! do k = 1, 3
 
+    !     x = x0
+    !     open(12 + k, file=nomes(k), status="replace")
+    !     write(12 + k, *) 0, x
 
-    x0 = 0.2d0
-    do k = 1, 3
+    !     open(15 + k, file=nomes(k+3), status="replace")
+    !     write(15 + k, *) x, 0.0d0
 
-        x = x0
-        open(12 + k, file=nomes(k), status="replace")
-        write(12 + k, *) 0, x
+    !     do i = 1, 1000
 
-        open(15 + k, file=nomes(k+3), status="replace")
-        write(15 + k, *) x, 0.0d0
+    !         G = dble(k) * x * (1.0d0 - x)
+    !         write(12 + k, *) i, G
+    !         write(15 + k, *) x, G
+    !         write(15 + k, *) G, G
 
-        do i = 1, 1000
+    !         x = G
 
-            G = dble(k) * x * (1.0d0 - x)
-            write(12 + k, *) i, G
-            write(15 + k, *) x, G
-            write(15 + k, *) G, G
+    !     end do
 
-            x = G
+    !     close(12 + k)
+    !     close(15 + k)
 
-        end do
+    ! end do
 
-        close(12 + k)
-        close(15 + k)
+    ! Dados e inclinacao de ln|x_i - x*| para r = 2.8.
+    x_fixo = 1.0d0 - 1.0d0/2.8d0
+    x = 0.2d0
+    
+    open(unit=19, file="convergencia_r28.dat", status="replace")
+    
+    soma_i = 0.0d0
+    soma_i2 = 0.0d0
+    soma_log = 0.0d0
+    soma_i_log = 0.0d0
+    
+    ! Aqui yᵢ = ln|x_i - x*| 
+    do i = 0, 100
+
+        distancia = abs(x - x_fixo)
+
+        if (distancia == 0.0d0) then ! seguranca para nao quebrar com ln(0)
+            exit
+        end if
+
+        y = log(distancia)
+
+        write(19, *) i, y
+
+        x = 2.8d0 * x * (1.0d0 - x)
+
+        soma_i = soma_i + dble(i)
+        soma_i2 = soma_i2 + dble(i)**2
+        soma_log = soma_log + y
+        soma_i_log = soma_i_log + dble(i) * y
 
     end do
 
-    ! Dados e inclinacao de ln|x_i - x*| para r = 2.8.
-    ! r_check = 2.8d0
-    ! x_fixed = 1.0d0 - 1.0d0/r_check
-    ! x_values(0) = 0.2d0
-    ! do i = 1, 150
-    !     x_values(i) = r_check * x_values(i-1) * (1.0d0 - x_values(i-1))
-    ! end do
+    close(19)
 
-    ! open(unit=30, file="convergencia_r28.dat", status="replace")
-    ! sum_i = 0.0d0
-    ! sum_log = 0.0d0
-    ! sum_i2 = 0.0d0
-    ! sum_i_log = 0.0d0
-    ! n_fit = 0
-    ! do i = 0, 150
-    !     write(30, *) i, x_values(i), log(abs(x_values(i) - x_fixed))
-    !     if (i >= 20 .and. i <= 100) then
-    !         sum_i = sum_i + real(i, 8)
-    !         sum_log = sum_log + log(abs(x_values(i) - x_fixed))
-    !         sum_i2 = sum_i2 + real(i, 8)**2
-    !         sum_i_log = sum_i_log + real(i, 8) * log(abs(x_values(i) - x_fixed))
-    !         n_fit = n_fit + 1
-    !     end if
-    ! end do
-    ! close(30)
-    ! slope = (real(n_fit, 8)*sum_i_log - sum_i*sum_log) / &
-    !         (real(n_fit, 8)*sum_i2 - sum_i**2)
-    ! expected_slope = log(abs(2.0d0 - r_check))
-    ! print *, "Inclinacao ajustada para r=2.8: ", slope
-    ! print *, "Valor previsto ln|2-r|:          ", expected_slope
+    ! aqui ajusta por mínimos quadrados:
+    ! m = (i * Σiyᵢ − Σi * Σyᵢ) / (i * Σi² − (Σi)²)
+    inclinacao = (dble(i)*soma_i_log - soma_i*soma_log) / (dble(i)*soma_i2 - soma_i**2)
+    ! a inclinação teórica seria G'= -0.8
+
+    print *, inclinacao
+    print *, log(0.8d0)
 
 end program

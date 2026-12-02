@@ -539,13 +539,55 @@ Com isso, foi possível criar a seguinte tabela:
 
 \subsubsection{A5 Visualização}
 
-Para a visualização da série tempora \textit{($i, x_i$)} foi feito o seguinte gráfico:
+Para a visualização da série temporal \textit{($i, x_i$)} e cobwebfoi feito o seguinte código: 
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+    character(10), parameter :: nomes(6) = (/ "tempo1.dat", "tempo2.dat", &
+        "tempo3.dat", "coweb1.dat", "coweb2.dat", "coweb3.dat" /)
+    r_values = (/ 1.0d0, 2.0d0, 3.0d0 /)
+    x0 = 0.2d0
+
+    do k = 1, 3
+
+        x = x0
+        open(12 + k, file=nomes(k), status="replace")
+        write(12 + k, *) 0, x
+
+        open(15 + k, file=nomes(k+3), status="replace")
+        write(15 + k, *) x, 0.0d0
+
+        do i = 1, 1000
+
+            G = dble(k) * x * (1.0d0 - x)
+            write(12 + k, *) i, G
+            write(15 + k, *) x, G
+            write(15 + k, *) G, G
+
+            x = G
+
+        end do
+
+        close(12 + k)
+        close(15 + k)
+
+    end do
+
+\end{lstlisting}
+
+Com os dados fornecidos com esse programa, foram feitos os seguintes gráficos:
 
 \begin{figure}[H]
     \centering
     \makebox[\textwidth][c]{\includegraphics[width=1.1\textwidth]{temporal.png}}
     \caption{Série temporal ($i, x_i$). Fonte: Elaborado pelo autor.}
 \end{figure}
+
+Para $r=1$, o ponto fixo é estável, e a série temporal converge para o ponto fixo 0, conforme o valor de A2. 
+Para $r=2$, o ponto fixo também é estável, convergindo para o ponto fixo 0.5, conforme o valor de A2.
+Para $r=3$, o ponto fixo é instável, e a série temporal diverge do ponto fixo. O valor fica oscilando entre 0,67 e 0,65, com o ponto fixo de A2 sendo 0,666...
+Nesse último ponto, como teste adicional, também foi feito um teste com 10 milhões de iterações. 
+No entanto, também foi observado um comportamento oscilatório entre 2 pontos, que com mais iterações ficam mais próximos do ponto fixo, oscilando entre 0,6667 e 0,6665
 
 O gráfico cobweb, com $G(x)$, $y=x$ e um segmento alternado entre os 2 também foi confeccionado:
 
@@ -560,6 +602,67 @@ O gráfico cobweb, com $G(x)$, $y=x$ e um segmento alternado entre os 2 também 
     \makebox[\textwidth][c]{\includegraphics[width=0.65\textwidth]{coweb_r3.png}}
     \caption{Gráfico de cobweb para r = 3. Fonte: Elaborado pelo autor.}
 \end{figure}
+
+Para $r=2.8$, a inclinação de $ln|xi - x_r^*|$ contra i pôde ser verificada que coincide com $ln|2 −r|$, como esperado, a partir do código:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+    x_fixo = 1.0d0 - 1.0d0/2.8d0
+    x = 0.2d0
+    
+    open(unit=19, file="convergencia_r28.dat", status="replace")
+    
+    soma_i = 0.0d0
+    soma_i2 = 0.0d0
+    soma_log = 0.0d0
+    soma_i_log = 0.0d0
+    
+    ! Aqui yᵢ = ln|x_i - x*| 
+    do i = 0, 100
+
+        distancia = abs(x - x_fixo)
+
+        if (distancia == 0.0d0) then ! seguranca para nao quebrar com ln(0)
+            exit
+        end if
+
+        y = log(distancia)
+
+        write(19, *) i, y
+
+        x = 2.8d0 * x * (1.0d0 - x)
+
+        soma_i = soma_i + dble(i)
+        soma_i2 = soma_i2 + dble(i)**2
+        soma_log = soma_log + y
+        soma_i_log = soma_i_log + dble(i) * y
+
+    end do
+
+    close(19)
+
+    ! aqui ajusta por mínimos quadrados:
+    ! m = (i * Σiyᵢ − Σi * Σyᵢ) / (i * Σi² − (Σi)²)
+    inclinacao = (dble(i)*soma_i_log - soma_i*soma_log) / (dble(i)*soma_i2 - soma_i**2)
+    ! a inclinação teórica seria G'= -0.8
+
+    print *, inclinacao
+    print *, log(0.8d0)
+
+\end{lstlisting}
+
+Com os dados fornecidos com esse programa, foi feito o seguinte gráfico:
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{\includegraphics[width=0.65\textwidth]{inclinacao.png}}
+    \caption{Gráfico de inclinação para r = 2.8. Fonte: Elaborado pelo autor.}
+\end{figure}
+
+Foi possível obter o valor da \textit{inclinação} de $-0.22491407733629956$. O valor de $ln|0.8|$ exato é de $-0.22314355131420971$. Além disso
+Para o valor de $r=3$, com i indo até 10.000.000, o valor obtido foi 0, o que indica que a inclinação tende a zero, como esperado.
+
+
 
 \section{Conclusão}
 Em conclusão, foi possível estudar o problema dos 3 corpos e como a adição de mais um corpo nas equações de movimento afeta a órbita terrestre. Foi possível observar que o aumento da massa de Júpiter intensifica a aceleração gravitacional exercida sobre a Terra e produz desvios progressivamente maiores em sua órbita.
