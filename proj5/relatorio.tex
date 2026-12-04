@@ -136,8 +136,8 @@ Alternativamente, é possível concluir que o máximo será $x=0.5$ derivando a 
 
 Portanto, substituindo $x=0.5$ na equação \eqref{eq:mapa} temos $G(0.5)=0.5\cdot r\cdot(1-0.5)=0.5\cdot r\cdot 0.5=r/4$.
 
-É possível concluir que no intervalo $x=[0,1]$ G(x) nunca será negativo porque sempre $x^2 < x$ logo $(x-x^2) > 0$.
-Como o máximo de G(x) é $r/4$, para G estar contido no intervalo $G(x)=[0,1]$ o valor máximo de r deve ser 4 para $r/4=4/4=1$ e o valor mínimo deve ser 0, porque números negativos implicariam resultados negativos, fora do intervalo.
+É possível concluir que no intervalo $x=[0{,}1]$ G(x) nunca será negativo porque sempre $x^2 < x$ logo $(x-x^2) > 0$.
+Como o máximo de G(x) é $r/4$, para G estar contido no intervalo $G(x)=[0{,}1]$ o valor máximo de r deve ser 4 para $r/4=4/4=1$ e o valor mínimo deve ser 0, porque números negativos implicariam resultados negativos, fora do intervalo.
 
 Como confirmação adicional dessa etapa, também foi confeccionado um gráfico com r levemente fora do intervalo em $r=-0.001d0$:
 
@@ -147,7 +147,7 @@ Como confirmação adicional dessa etapa, também foi confeccionado um gráfico 
     \caption{Esboço de G(x) com r = -0.001d0. Fonte: Elaborado pelo autor.}
 \end{figure}
 
-Como esperado, nesse intervalo os valores de G(x) ficaram fora do intervalo $G(x)=[0,1]$.
+Como esperado, nesse intervalo os valores de G(x) ficaram fora do intervalo $G(x)=[0{,}1]$.
 
 \subsection{A2 Pontos fixos}
 
@@ -191,11 +191,11 @@ Portanto:
     \end{cases}
 \end{align}
 
-Para obter os valores de r no intervalo $x_r^*=[0,1]$ resolvemos a equação analisando os extremos:
+Para obter os valores de r no intervalo $x_r^*=[0{,}1]$ resolvemos a equação analisando os extremos:
 
 \begin{equation}
 \begin{aligned}
-    1 - \frac{1}{r} &= [0,1]\\
+    1 - \frac{1}{r} &= [0{,}1]\\
 \end{aligned}
 \end{equation}
 
@@ -218,7 +218,7 @@ Logo, sabemos que existe um limite de $r=[1,\infty[$ porque:
 \end{equation}
 
 Para $r=1$, ele coincide com o ponto fixo $x^*=0$; para $r>1$, está estritamente entre 0 e 1. 
-Considerando também a condição de A1, $0<r\leq4$, o ponto fixo não nulo pertence a $[0,1]$ para $r = [1,4]$.
+Considerando também a condição de A1, $0<r\leq4$, o ponto fixo não nulo pertence a $[0{,}1]$ para $r = [1{,}4]$.
 
 \subsection{A3 Estabilidade linear}
 
@@ -442,6 +442,7 @@ A tabela abaixo mostra, para cada iteração, $\epsilon_r$ e a diferença com a 
   50 & -0.0000000000000000       & -3.1172645889349694E-016  &  2.1999999973925744E-016  & -9.1726459154239504E-017  \\
   51 & -0.0000000000000000       & -1.5586322944674862E-016  &  2.1999999973925744E-016  &  6.4136770292508818E-017  \\
 \end{longtable}
+}
 \large
 
 É possível perceber que para $r=2$ foram necessárias 7 iterações para atingir a precisão de máquina e para $r=1.5$ foram necessárias 51.
@@ -585,9 +586,7 @@ Com os dados fornecidos com esse programa, foram feitos os seguintes gráficos:
 
 Para $r=1$, o ponto fixo é estável, e a série temporal converge para o ponto fixo 0, conforme o valor de A2. 
 Para $r=2$, o ponto fixo também é estável, convergindo para o ponto fixo 0.5, conforme o valor de A2.
-Para $r=3$, o ponto fixo é instável, e a série temporal diverge do ponto fixo. O valor fica oscilando entre 0,67 e 0,65, com o ponto fixo de A2 sendo 0,666...
-Nesse último ponto, como teste adicional, também foi feito um teste com 10 milhões de iterações. 
-No entanto, também foi observado um comportamento oscilatório entre 2 pontos, que com mais iterações ficam mais próximos do ponto fixo, oscilando entre 0,6667 e 0,6665
+Para $r=3$, o ponto fixo é $x^*=2/3$, mas a estabilidade não pode ser decidida pela aproximação linear, pois $G'(x^*)=-1$. A órbita oscila em torno desse valor e converge lentamente para ele. Mesmo após 10 milhões de iterações, a oscilação ainda é visível, embora sua amplitude diminua.
 
 O gráfico cobweb, com $G(x)$, $y=x$ e um segmento alternado entre os 2 também foi confeccionado:
 
@@ -603,7 +602,7 @@ O gráfico cobweb, com $G(x)$, $y=x$ e um segmento alternado entre os 2 também 
     \caption{Gráfico de cobweb para r = 3. Fonte: Elaborado pelo autor.}
 \end{figure}
 
-Para $r=2.8$, a inclinação de $ln|xi - x_r^*|$ contra i pôde ser verificada que coincide com $ln|2 −r|$, como esperado, a partir do código:
+Para $r=2.8$, a aproximação linear prevê que $\ln|x_i-x_r^*|$ varie linearmente com $i$, com inclinação $\ln|G'(x_r^*)|=\ln|2-r|=\ln(0.8)$. A inclinação numérica foi estimada pelo seguinte código:
 
 \begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
 
@@ -617,7 +616,7 @@ Para $r=2.8$, a inclinação de $ln|xi - x_r^*|$ contra i pôde ser verificada q
     soma_log = 0.0d0
     soma_i_log = 0.0d0
     
-    ! Aqui yᵢ = ln|x_i - x*| 
+    ! Aqui y_i = ln|x_i - x*| 
     do i = 0, 100
 
         distancia = abs(x - x_fixo)
@@ -641,10 +640,10 @@ Para $r=2.8$, a inclinação de $ln|xi - x_r^*|$ contra i pôde ser verificada q
 
     close(19)
 
-    ! aqui ajusta por mínimos quadrados:
-    ! m = (i * Σiyᵢ − Σi * Σyᵢ) / (i * Σi² − (Σi)²)
+    ! aqui ajusta por minimos quadrados:
+    ! m = (i * soma(iy_i) - soma(i) * soma(y_i)) / (i * soma(i^2) - (soma(i))^2)
     inclinacao = (dble(i)*soma_i_log - soma_i*soma_log) / (dble(i)*soma_i2 - soma_i**2)
-    ! a inclinação teórica seria G'= -0.8
+    ! a inclinacao teorica seria G'= -0.8
 
     print *, inclinacao
     print *, log(0.8d0)
@@ -655,13 +654,37 @@ Com os dados fornecidos com esse programa, foi feito o seguinte gráfico:
 
 \begin{figure}[H]
     \centering
-    \makebox[\textwidth][c]{\includegraphics[width=0.65\textwidth]{inclinacao.png}}
+    \makebox[\textwidth][c]{\includegraphics[width=1.15\textwidth]{inclinacao.png}}
     \caption{Gráfico de inclinação para r = 2.8. Fonte: Elaborado pelo autor.}
 \end{figure}
 
-Foi possível obter o valor da \textit{inclinação} de $-0.22491407733629956$. O valor de $ln|0.8|$ exato é de $-0.22314355131420971$. Além disso
-Para o valor de $r=3$, com i indo até 10.000.000, o valor obtido foi 0, o que indica que a inclinação tende a zero e que a distância entre $x_i$ e o ponto fixo não diminui mais com o aumento de i.
-Portanto, isso torna a figura qualitativamente diferente porque esse ponto é instável.
+O ajuste numérico forneceu inclinação $-0.22491407733629956$, próxima do valor teórico $\ln(0.8)=-0.22314355131420971$.
+
+O caso $r=3$ apresentou um comportamento qualitativamente diferente. 
+Definindo o desvio em relação ao ponto fixo como $\epsilon_i=x_i-2/3$ e usando a equação \eqref{eq:mapa} e o enunciado de A3, com $r=3$, obtemos:
+\begin{equation}
+\begin{aligned}
+    \epsilon_{i+1}
+    &=x_{i+1}-\frac{2}{3}\\
+    &=3x_i(1-x_i)-\frac{2}{3}\\
+    &=3\left(\frac{2}{3}+\epsilon_i\right)
+      \left(\frac{1}{3}-\epsilon_i\right)-\frac{2}{3}\\
+    &=-\epsilon_i-3\epsilon_i^2.
+\end{aligned}
+\end{equation}
+Aplicando mais uma iteração:
+\begin{equation}
+    \epsilon_{i+2}=\epsilon_i-18\epsilon_i^3-27\epsilon_i^4
+\end{equation}
+Para $|\epsilon_i|\ll 1$, $|\epsilon_i|^4\ll|\epsilon_i|^3$. Assim, embora o termo de quarta potência apareça na expressão, ele é menor que o termo cúbico. Portanto a correção dominante é $-18\epsilon_i^3$ e $\ln|\epsilon_i|$ não decai linearmente com $i$. 
+Sua inclinação tende a zero, mas isso não significa que a distância pare de diminuir. Ela diminui muito mais lentamente do que no caso $r=2.8$. 
+A previsão $\ln|2-r|$ aplica-se ao decaimento exponencial e não deve ser usada como taxa de convergência para $r=3$.
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{\includegraphics[width=1.15\textwidth]{inclinacauo.png}}
+    \caption{Logaritmo da distância ao ponto fixo em função do número de iterações, para $r=3$. Fonte: Elaborado pelo autor.}
+\end{figure}
 
 \section{Tarefa B: Rumo ao caos}
 
@@ -669,6 +692,310 @@ Portanto, isso torna a figura qualitativamente diferente porque esse ponto é in
 
 \subsubsection{a}
 
-blabla
+Por definição, $G^2(x)=G(G(x))$. Usando a equação \eqref{eq:mapa}:
+
+\begin{equation}
+    G^2(x)=r\bigl(rx(1-x)\bigr)\bigl(1-rx(1-x)\bigr)=r^2x(1-x)\bigl(1-rx(1-x)\bigr) = -r^3x^4 +2r^3x^3 -(r^3+r^2)x^2 +r^2x
+\end{equation}
+
+Subtraindo $x$ e fatorando:
+
+\begin{equation}
+    G^2(x)-x
+    =-r^3x\left(x-\frac{r-1}{r}\right)
+    \left(x^2-\frac{r+1}{r}x+\frac{r+1}{r^2}\right).
+\end{equation}
+
+\subsubsection{b}
+
+As raízes $x=0$ e $x=(r-1)/r=x^*_r$ são pontos fixos. As outras duas soluções, que formam o ciclo/oscilação entre 2 valores, são as raízes da equação de bhaskara:
+
+\begin{equation}
+    x_{\pm}=\frac{r+1\pm\sqrt{(r+1)(r-3)}}{2r}.
+\end{equation}
+
+É possível concluir que para obter soluções $x_-$ e $x_+$ reais e distintos temos que ter $r>3$. 
+Como esses pontos são fixos de $G^2$, temos que $G(x_-)=x_+$ e $G(x_+)=x_-$, equivalente a $p$ e $q$. 
+
+\subsubsection{c}
+
+A estabilidade do ciclo é atingida quando $\left|(G^2)'(x_-)\right|<1$. Como $G'(x)=r(1-2x)$:
+
+\begin{equation}
+\begin{aligned}
+    (G^2)'(x_-)
+    &=G'(x_+)G'(x_-)\\
+    &=r^2\left(1-2(x_-+x_+)+4x_-x_+\right).
+\end{aligned}
+\end{equation}
+
+Pelas relações de Vieta, $x_-+x_+=(r+1)/r$ e $x_-x_+=(r+1)/r^2$. Logo:
+
+\begin{equation}
+    (G^2)'(x_-)=4+2r-r^2.
+\end{equation}
+
+Para $\left|4+2r-r^2\right|<1$ e $r>3$ temos que:
+
+\begin{equation}
+    3<r<1+\sqrt{6}\approx 3{,}4495.
+\end{equation}
+
+\subsubsection{Desafio}
+
+Como temos:
+
+\begin{equation}
+\begin{aligned}
+    (G^2)'(x_-)
+    &=G'(x_+)G'(x_-)\\
+    &=r^2\left(1-2(x_-+x_+)+4x_-x_+\right).
+\end{aligned}
+\end{equation}
+
+também temos:
+
+\begin{equation}
+\begin{aligned}
+    (G^2)'(x_+)
+    &=G'(x_-)G'(x_+)\\
+    &=r^2\left(1-2(x_++x_-)+4x_+x_-\right).
+\end{aligned}
+\end{equation}
+
+Podemos concluir que:
+
+\begin{equation}
+\begin{aligned}
+    (G^2)'(x_-)
+    &=G'(x_+)G'(x_-)\\
+    &=r^2\left(1-2(x_-+x_+)+4x_-x_+\right)\\
+    &=r^2\left(1-2(x_++x_-)+4x_+x_-\right)\\
+    &=G'(x_-)G'(x_+)\\
+    &=(G^2)'(x_+)
+\end{aligned}
+\end{equation}
+
+As duas bifurcações ocorrem simultaneamente porque eles tem estabilidades iguais.
+Isso faz com que eles perdam a estabilidade no mesmo valor de $r$
+
+
+\subsubsection{d}
+
+Para verificar o resultado numericamente, foi utilizado o seguinte programa:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+do k = 0, 2, 2
+    r = 3.2d0 + dble(k)/10.0d0
+
+    p = (r + 1.0d0 - sqrt((r + 1.0d0)*(r - 3.0d0))) / (2.0d0*r)
+    q = (r + 1.0d0 + sqrt((r + 1.0d0)*(r - 3.0d0))) / (2.0d0*r)
+
+    x0 = 0.2d0
+    do i = 1, 1000
+        x0 = r * x0 * (1.0d0 - x0)
+    end do
+
+    x = r * x0 * (1.0d0 - x0)
+
+    print *,  r
+    print *, 'p, q: ', p, q
+    print *, x0, x
+
+end do
+
+\end{lstlisting}
+
+Assim temos os valores de p, q e também as milésimas iterações de x. 
+Com isso, foi possível confeccionar a tabela abaixo, que compara os pontos:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|cc|cc}
+$r$ & $x_-$ & $x_+$ & $x_{100}$ & $x_{101}$\\
+\hline
+3{,}2 & 0{,}51304450953262992 & 0{,}79945549046737008  & 0{,}79945549046737008 & 0{,}51304450953262981\\
+3{,}4 & 0{,}51304450953262981 & 0{,}84215439943267068 & 0{,}84215439943267023 & 0{,}45196324762615375
+\end{tabular}
+\caption{Comparação entre o ciclo entre p,q e a iteração numérica, com $x_0=0{,}2$. Os valores aparecem trocados porque ficam oscilando entre si}
+\end{table}
+
+As iterações se aproximam dos pontos p e q nos dois casos. Isso é consistente com a estabilidade esperada, porque $3{,}2$ e $3{,}4$ pertencem ao intervalo $3<r<1+\sqrt{6}$.
+
+\subsection{B2 Diagrama de órbita}
+
+Para criar o mapa de $x$ por $r$ foi utilizado o seguinte código:
+
+\begin{lstlisting}[style=f90style, caption={Recorte/exemplo do programa utilizado}]
+
+open(unit=20, file="caos.dat", status="replace")
+
+do i = 0, 1200
+
+    r = 2.8d0 + dble(i)/1000.0d0
+
+    x = 0.2d0
+
+    do j = 1, 1000
+        x = r * x * (1.0d0 - x)
+    end do
+        
+    do j = 1, 10000
+
+        write(20, *) r, x
+        x0 = r * x * (1.0d0 - x)
+
+        if (x0 == x) then
+             exit
+        end if
+
+        x = x0
+
+    end do
+
+end do
+
+close(20)
+
+\end{lstlisting}
+
+Aqui foram escolhidas $1000$ iterações $N_t$, que foram descartadas, para obter um x estável em regiões não caóticas.
+Para escrever as iterações $N_p$, as iterações úteis, foram feitas $10000$ iterações.
+Esse valor foi escolhido para nos regimes caóticos termos pontos suficientes no gráfico.
+Para $r$, foram escolhidos passos de 0.001.
+Também foi adicional um bloco condicional \textit{if}, ele serve para comparar $x{i+1}$ e $x_i$ e, se eles forem iguais, parar o laço DO.
+Com isso foi possível reduzir o tamanho do .dat de alguns GB para ~600.000KB 
+
+Iterando o mapa temos o seguinte gráfico:
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{\includegraphics[width=1.35\textwidth]{caos.png}}
+    \caption{Mapa de x por r. Fonte: Elaborado pelo autor.}
+\end{figure}
+
+Aqui, conforme o enunciado, estão identificados: Ponto fixo, primeira bifurcação, duplicações de período, início do caos, janelas de periodicidade.
+Uma observação é que existem outras janelas além das 3 escolhidas, mas suas larguras ($r_{final} - r_{inicial}$) são muito pequenas, portanto não foram incluídas no gráfico.
+Para $r=3.8284$ temos 3 valores possíveis de $x$ e o comportamento que segue o aumento de $r$ dentro dessa janela é que $r$ alterna entre 6 pontos.
+Após isso, alterna entre 12, entra em um regime \textit{quase} caótico, volta a certos valores possíveis de $r$ e no fim da janela volta ao caos.
+
+\subsection{B3 Constante de Feigenbaum}
+
+A figura 8 mostra x oscilando em períodos de $1,2,4,8,\ldots$. 
+Utilizando os valores de $r$ nesses períodos, com passo de $r=0{,}001$, podemos obter a constante de Feigenbaum com a equação abaixo:
+
+\begin{equation}
+    \delta_n=\frac{r_n-r_{n-1}}{r_{n+1}-r_n}
+\end{equation}
+
+\subsubsection{(a) \textit{Método direto}}
+
+A convergência para o ciclo estável fica lenta nas vizinhanças de $r_n$ porque requer iterações muito longas.
+
+Isso ocorre porque, perto ou no limiar ponto de duplicação não há linearidade e a convergência restante é muito mais lenta. 
+Com um iterações finitas, uma órbita pode parecer ter período $2^{n-1}$ mesmo depois da bifurcação. 
+Isso faz $r_n$ depender tanto do número de iterações e, portanto, afeta sua precisão e números de $r_n$ obtidos.
+
+A precisão também é limitada pelo passo de $r$, sendo $0{,}001$. A varredura de x localiza um $r_n$ apenas na escala de $0.001$, limitando os valores possíveis. 
+Além disso, os intervalos entre bifurcações diminuem aproximadamente por um fator de aproximadamente $4{,}6692$: por exemplo, $r_5-r_4\approx0{,}00435$, enquanto $r_6-r_5\approx0{,}00093$. 
+Portanto, a precisão de $0{,}001$ já não separa as bifurcações próximas a $r_6$.
+
+Foi possível obter os seguintes valores para $r_n$:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c|c|c}
+$n$ & Período da órbita& $r_n$\\
+\hline
+1 & 2 & $3{,}000000$\\
+2 & 4 & $3{,}449490$\\
+3 & 8 & $3{,}544090$\\
+4 & 16 & $3{,}564407$
+\end{tabular}
+\caption{Tabela mostrando $r_n$ com $n$ indo de 1 a 4.}
+\end{table}
+
+Com os valores da tabela, é possível obter $\delta_2\approx4{,}7514$ e $\delta_3\approx4{,}6563$. A aproximação não é monotônica, mas os valores já estão próximos da constante universal.
+
+\subsubsection{(b) \textit{Ciclos superestáveis}}
+
+Pela regra da cadeia, a derivada de $G$ aplicada $p$ vezes ao longo de um ciclo é o produto das derivadas em cada ponto:
+
+\begin{equation}
+    \left(G^{(p)}\right)'(x_0)=\prod_{j=0}^{p-1}G'(x_j)
+\end{equation}
+
+No mapa logístico, $G'(x)=r(1-2x)$, que vale zero em $x=1/2$. 
+Portanto, o multiplicador do ciclo é zero se algum ponto do ciclo for $1/2$. 
+Um ciclo assim é chamado superestável. Como seu período é $2^n$, o parâmetro $\widetilde r_n$ satisfaz:
+
+\begin{equation}
+    G^{(2^n)}\left(\frac{1}{2}\right)=\frac{1}{2}.
+\end{equation}
+
+Para $n=0$, a condição é $G(1/2)=1/2$. Como $G(1/2)=r/4$, resulta $\widetilde r_0=2$. 
+Para $n=1$, aplicamos duas vezes:
+
+\begin{equation}
+    G^{(2)}\left(\frac{1}{2}\right)
+    =\frac{r^2}{4}\left(1-\frac{r}{4}\right)=\frac{1}{2}.
+\end{equation}
+
+As raízes são $r=2$ e $r=1\pm\sqrt{5}$. A raiz $r=2$ repete o ciclo de período 1; a raiz que produz o ciclo de período 2 é $\widetilde r_1=1+\sqrt{5}$.
+
+Os resultados, utilizando o método da bisseção, são:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c|c|c|c}
+$n$ & período $2^n$ & $\widetilde r_n$ & $\widetilde\delta_n$\\
+\hline
+0 & 1 & $2{,}0000000000$ & ---\\
+1 & 2 & $3{,}2360679775$ & $4{,}7089$\\
+2 & 4 & $3{,}4985616993$ & $4{,}6808$\\
+3 & 8 & $3{,}5546408628$ & $4{,}6630$\\
+4 & 16 & $3{,}5666673799$ & $4{,}6684$\\
+5 & 32 & $3{,}5692435316$ & ---
+\end{tabular}
+\caption{Raízes superestáveis e razões entre intervalos sucessivos.}
+\end{table}
+
+\subsubsection{(c) \textit{Comparação entre $\delta_n$ e $\widetilde\delta_n$}}
+
+A tabela 5 fornece $\widetilde\delta_1=4{,}7089$, $\widetilde\delta_2=4{,}6808$, $\widetilde\delta_3=4{,}6630$ e $\widetilde\delta_4=4{,}6684$. 
+Todas se aproximam do valor universal de literatura, $\delta=4{,}6692$.
+
+Com os valores calculados, a sequência superestável aproxima-se mais rapidamente do valor de literatura. 
+O motivo para isso é que o método direto depende, após iterações finitas, de obter qual período a órbita atingiu, que é difícil perto das bifurcações. 
+Já no método superestável, é usada uma raiz escalar com mudança de sinal e a bisseção reduz o intervalo de busca.
+A robustez vem da localização da raiz, não de observar a convergência lenta de uma órbita na vizinhança.
+
+\subsubsection{(d) \textit{Previsão do início do caos}}
+
+Partimos da soma dos intervalos entre bifurcações sucessivas, a partir de um limiar $r_n$:
+
+\begin{equation}
+    r_\infty
+   =r_n+(r_{n+1}-r_n)+(r_{n+2}-r_{n+1})+\cdots.
+\end{equation}
+
+Como a razão entre intervalos sucessivos é aproximadamente $\delta$, temos
+$r_{n+1}-r_n\approx(r_n-r_{n-1})/\delta$. Os intervalos seguintes são menores pelo mesmo fator.
+Então podemos reescrever como uma série geométrica:
+
+\begin{equation}
+\begin{aligned}
+    r_\infty
+    &\approx r_n+(r_n-r_{n-1})\left(\frac{1}{\delta}+\frac{1}{\delta^2}+\cdots\right)\\
+    &=r_n+(r_n-r_{n-1})\frac{1/\delta}{1-1/\delta}\\
+    &=r_n+\frac{r_n-r_{n-1}}{\delta-1}.
+\end{aligned}
+\end{equation}
+
+Usando $r_4=3{,}5644072661$, $r_3=3{,}5440903596$ e $\delta=4{,}6692016$, obtemos $r_\infty=3{,}5699444$, próximo do valor de literatura $3{,}5699457$. 
+Para $r>r_\infty$, a órbita é caótica, mas existem janelas de periodicidade.
+
+\section{Tarefa C: O caos e o expoente de Lyapunov}
 
 \end{document}

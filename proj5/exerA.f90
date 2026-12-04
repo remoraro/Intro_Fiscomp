@@ -2,7 +2,7 @@ program exerA
     implicit none 
 
     real(8) :: x, G, inverso, x_aprox, x_real, x_fixo
-    real(8) :: x0, r, eps1, eps2, y, distancia
+    real(8) :: x0, r, eps1, eps2, y, distancia, p, q
     real(8) :: soma_i, soma_log, soma_i2, soma_i_log, inclinacao
     integer :: unidade_out, i, j, k
 
@@ -113,46 +113,93 @@ program exerA
     ! end do
 
     ! Dados e inclinacao de ln|x_i - x*| para r = 2.8.
-    x_fixo = 1.0d0 - 1.0d0/2.8d0
-    x = 0.2d0
+    ! x_fixo = 1.0d0 - 1.0d0/3.0d0
+    ! x = 0.2d0
     
-    open(unit=19, file="convergencia_r28.dat", status="replace")
+    ! open(unit=19, file="convergencia_r3.dat", status="replace")
     
-    soma_i = 0.0d0
-    soma_i2 = 0.0d0
-    soma_log = 0.0d0
-    soma_i_log = 0.0d0
+    ! soma_i = 0.0d0
+    ! soma_i2 = 0.0d0
+    ! soma_log = 0.0d0
+    ! soma_i_log = 0.0d0
     
-    ! Aqui yᵢ = ln|x_i - x*| 
-    do i = 0, 100
+    ! ! Aqui yᵢ = ln|x_i - x*| 
+    ! do i = 0, 10000000
 
-        distancia = abs(x - x_fixo)
+    !     distancia = abs(x - x_fixo)
 
-        if (distancia == 0.0d0) then ! seguranca para nao quebrar com ln(0)
-            exit
-        end if
+    !     if (distancia == 0.0d0) then ! seguranca para nao quebrar com ln(0)
+    !         exit
+    !     end if
 
-        y = log(distancia)
+    !     y = log(distancia)
 
-        write(19, *) i, y
+    !     write(19, *) i, y
 
-        x = 2.8d0 * x * (1.0d0 - x)
+    !     x = 3.0d0 * x * (1.0d0 - x)
 
-        soma_i = soma_i + dble(i)
-        soma_i2 = soma_i2 + dble(i)**2
-        soma_log = soma_log + y
-        soma_i_log = soma_i_log + dble(i) * y
+    !     soma_i = soma_i + dble(i)
+    !     soma_i2 = soma_i2 + dble(i)**2
+    !     soma_log = soma_log + y
+    !     soma_i_log = soma_i_log + dble(i) * y
 
-    end do
+    ! end do
 
-    close(19)
+    ! close(19)
 
-    ! aqui ajusta por mínimos quadrados:
-    ! m = (i * Σiyᵢ − Σi * Σyᵢ) / (i * Σi² − (Σi)²)
-    inclinacao = (dble(i)*soma_i_log - soma_i*soma_log) / (dble(i)*soma_i2 - soma_i**2)
-    ! a inclinação teórica seria G'= -0.8
+    ! ! aqui ajusta por mínimos quadrados:
+    ! ! m = (i * Σiyᵢ − Σi * Σyᵢ) / (i * Σi² − (Σi)²)
+    ! inclinacao = (dble(i)*soma_i_log - soma_i*soma_log) / (dble(i)*soma_i2 - soma_i**2)
+    ! ! a inclinação teórica seria G'= -0.8
 
-    print *, inclinacao
-    print *, log(0.8d0)
+    ! print *, inclinacao
+    ! print *, log(0.8d0)
+
+    ! do k = 0, 2, 2
+    !     r = 3.2d0 + dble(k)/10.0d0
+
+    !     p = (r + 1.0d0 - sqrt((r + 1.0d0)*(r - 3.0d0))) / (2.0d0*r)
+    !     q = (r + 1.0d0 + sqrt((r + 1.0d0)*(r - 3.0d0))) / (2.0d0*r)
+
+    !     x0 = 0.2d0
+    !     do i = 1, 1000
+    !         x0 = r * x0 * (1.0d0 - x0)
+    !     end do
+
+    !     x = r * x0 * (1.0d0 - x0)
+
+
+    !     print *,  r
+    !     print *, 'p, q: ', p, q
+    !     print *, x0, x
+
+    ! end do
+
+    ! open(unit=20, file="caos.dat", status="replace")
+
+    ! do i = 0, 1200
+
+    !     r = 2.8d0 + dble(i)/1000.0d0
+
+    !     x = 0.2d0
+    !     do j = 1, 1000
+    !         x = r * x * (1.0d0 - x)
+    !     end do
+        
+    !     do j = 1, 10000
+    !         write(20, *) r, x
+    !         x0 = r * x * (1.0d0 - x)
+    !         if (x0 == x) then
+    !             exit
+    !         end if
+    !         x = x0
+    !     end do
+
+
+    ! end do
+
+    !close(20)
+
+
 
 end program
